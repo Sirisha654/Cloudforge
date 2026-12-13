@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: checkout-api
+  namespace: cloudforge
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: checkout-api
+
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+
+    spec:
+      containers:
+        - name: checkout
+          image: cloudforge-checkout:v1
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8000
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

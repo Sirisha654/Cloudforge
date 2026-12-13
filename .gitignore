@@ -1,0 +1,27 @@
+.venv/
+**/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+
+# Environment and credentials
+!.env.example
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
+# Frontend
+node_modules/
+dist/
+
+# Editor configurations
+.vscode/
+.idea/
