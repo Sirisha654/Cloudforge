@@ -42,3 +42,23 @@ jobs:
       - name: Build Docker image
         run: |
           docker build -t cloudforge-checkout:ci ./apps/checkout-api
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'image'
+          image-ref: 'cloudforge-checkout:ci'
+          scanners: 'vuln'
+          format: 'json'
+          output: 'trivy-report.json'
+          exit-code: '1'
+          ignore-unfixed: false
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+
+      - name: Upload security scan report
+        if: ${{ !cancelled() && hashFiles('trivy-report.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-security-report
+          path: trivy-report.json
+          retention-days: 14
