@@ -1,13 +1,21 @@
 FROM python:3.12-slim
 
+# Update operating system packages
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY requirements.txt .
+
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 
+# Run the application as a non-root user
 RUN useradd -m appuser
+
 USER appuser
 
 EXPOSE 8000

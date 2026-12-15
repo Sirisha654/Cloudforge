@@ -41,7 +41,9 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t cloudforge-checkout:ci ./apps/checkout-api
+          docker build --pull --no-cache \
+            -t cloudforge-checkout:ci \
+            ./apps/checkout-api
       - name: Run Trivy vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
