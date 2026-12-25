@@ -65,3 +65,54 @@ jobs:
           name: trivy-security-report
           path: trivy-report.json
           retention-days: 14
+
+      - name: Save scanned Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save cloudforge-checkout:ci -o checkout-image.tar
+
+      - name: Upload scanned Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: scanned-checkout-image
+          path: checkout-image.tar
+          retention-days: 1
+
+  publish-image:
+    name: Publish Container Image
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download scanned image
+        uses: actions/download-artifact@v8
+        with:
+          name: scanned-checkout-image
+
+      - name: Load Docker image
+        run: docker load -i checkout-image.tar
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Tag and publish Docker image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cloudforge-checkout"
+
+          docker tag cloudforge-checkout:ci "$IMAGE:$GITHUB_SHA"
+
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Logout from registry
+        if: always()
+        run: docker logout ghcr.io
