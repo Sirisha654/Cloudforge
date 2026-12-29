@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cloudforge
+
+resources:
+  - ../../base
+  - namespace.yaml
+
+images:
+  - name: cloudforge-checkout
+    newName: ghcr.io/stackdiva/cloudforge-checkout
+    newTag: 019e54c5e40d5262224bf8ad54f132822d4d4607
+
+patches:
+  - target:
+      kind: Deployment
+      name: checkout-api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
