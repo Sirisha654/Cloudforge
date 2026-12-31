@@ -1,0 +1,6 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/stackdiva/cloudforge-checkout
+  tag: "019e54c5e40d5262224bf8ad54f132822d4d4607"
+  pullPolicy: IfNotPresent

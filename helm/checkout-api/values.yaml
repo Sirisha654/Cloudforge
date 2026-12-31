@@ -1,0 +1,34 @@
+replicaCount: 2
+
+image:
+  repository: cloudforge-checkout
+  tag: "v1"
+  pullPolicy: Never
+
+containerPort: 8000
+
+service:
+  type: ClusterIP
+  port: 80
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8000
+  initialDelaySeconds: 5
+  periodSeconds: 5
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
